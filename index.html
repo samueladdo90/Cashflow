@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="CashFlow" />
+<meta name="theme-color" content="#0f0f0f" />
+<title>CashFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f0f0f;
+  --surface:#1a1a1a;
+  --surface2:#222;
+  --border:#2a2a2a;
+  --text:#f0ece4;
+  --muted:#777;
+  --green:#4caf7d;
+  --red:#e05c5c;
+  --amber:#e8a24a;
+  --household:#e05c5c;
+  --subscription:#5b9bd5;
+  --fuel:#e07a3a;
+  --spending:#a78bfa;
+  --income:#4caf7d;
+  --food:#e8c94a;
+  --loans:#e05ca0;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Mono', monospace;
+  font-size:13px;
+  min-height:100vh;
+  overscroll-behavior:none;
+}
+header {
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+header h1 {
+  font-family:'Fraunces', serif;
+  font-weight:300;
+  font-size:22px;
+  letter-spacing:-0.5px;
+}
+header h1 span { font-style:italic; color:var(--green); }
+#lastUpdated { font-size:11px; color:var(--muted); }
+ 
+.tab-bar {
+  display:flex;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;
+  scrollbar-width:none;
+  position:sticky;
+  top:57px;
+  z-index:99;
+}
+.tab-bar::-webkit-scrollbar { display:none; }
+.tab {
+  padding:10px 16px;
+  white-space:nowrap;
+  color:var(--muted);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  font-size:12px;
+  letter-spacing:0.5px;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab.active { color:var(--text); border-bottom-color:var(--green); }
+ 
+.page { display:none; padding:16px; padding-bottom:90px; }
+.page.active { display:block; }
+ 
+.balance-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:12px;
+  text-align:center;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.balance-label {
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.balance-amount {
+  font-family:'Fraunces', serif;
+  font-size:42px;
+  font-weight:600;
+  letter-spacing:-2px;
+}
+.positive { color:var(--green); }
+.negative { color:var(--red); }
+.warning { color:var(--amber); }
+.balance-sub { color:var(--muted); font-size:11px; margin-top:6px; line-height:1.5; }
+ 
+.summary-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:14px;
+}
+.summary-box {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+}
+.summary-box .label {
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  margin-bottom:4px;
+}
+.summary-box .value {
+  font-family:'Fraunces', serif;
+  font-size:27px;
+  font-weight:600;
+  letter-spacing:-1px;
+}
+.summary-box .note {
+  color:var(--muted);
+  font-size:10px;
+  margin-top:4px;
+  line-height:1.4;
+}
+ 
+.legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
+}
+.legend-item { display:flex; align-items:center; gap:4px; font-size:10px; color:var(--muted); }
+.legend-dot { width:6px; height:6px; border-radius:50%; }
+ 
+.month-header {
+  font-family:'Fraunces', serif;
+  font-size:18px;
+  font-weight:300;
+  font-style:italic;
+  padding:16px 0 8px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:8px;
+}
+.day-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  border-radius:6px;
+  padding:8px 6px;
+  border-bottom:1px solid #1e1e1e;
+  -webkit-tap-highlight-color:transparent;
+}
+.day-row:active { background:var(--surface); }
+.day-row.today { background:#1f2a1f; }
+.day-row.today .day-num { color:var(--green); }
+.day-num {
+  font-size:12px;
+  color:var(--muted);
+  width:24px;
+  text-align:right;
+  flex-shrink:0;
+}
+.day-events {
+  flex:1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  align-items:center;
+}
+.event-pill {
+  font-size:11px;
+  padding:2px 7px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.event-pill.income { background:#1a2e22; color:var(--income); border:1px solid #2a4a32; }
+.event-pill.household { background:#2e1a1a; color:var(--household); border:1px solid #4a2a2a; }
+.event-pill.subscription { background:#1a1e2e; color:var(--subscription); border:1px solid #2a2e4a; }
+.event-pill.fuel { background:#2e2018; color:var(--fuel); border:1px solid #4a3020; }
+.event-pill.spending { background:#221a2e; color:var(--spending); border:1px solid #3a2a4a; }
+.event-pill.food { background:#2a2a10; color:var(--food); border:1px solid #4a4a20; }
+.event-pill.loans { background:#2e1a28; color:var(--loans); border:1px solid #4a2a3e; }
+.event-pill.oneoff { background:#2a2a1a; color:#c8b84a; border:1px solid #4a4a2a; }
+.event-pill.note { background:#1e1e1e; color:var(--muted); border:1px solid #333; font-style:italic; }
+.day-balance {
+  font-size:12px;
+  font-weight:500;
+  text-align:right;
+  min-width:60px;
+  flex-shrink:0;
+}
+ 
+.load-more {
+  margin:18px 0 0;
+}
+ 
+.modal-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.75);
+  z-index:200;
+  align-items:flex-end;
+  justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface);
+  border-radius:20px 20px 0 0;
+  padding:20px;
+  width:100%;
+  max-width:520px;
+  max-height:90vh;
+  overflow-y:auto;
+  border-top:1px solid var(--border);
+}
+.modal-title {
+  font-family:'Fraunces', serif;
+  font-size:18px;
+  font-weight:300;
+  margin-bottom:16px;
+}
+.form-group { margin-bottom:14px; }
+.form-group label {
+  display:block;
+  font-size:11px;
+  letter-spacing:0.5px;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+input, select {
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 12px;
+  color:var(--text);
+  font-family:'DM Mono', monospace;
+  font-size:14px;
+  outline:none;
+}
+input:focus, select:focus { border-color:var(--green); }
+select option { background:var(--surface); }
+ 
+.btn {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:13px 20px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  font-family:'DM Mono', monospace;
+  font-size:13px;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  width:100%;
+  margin-bottom:8px;
+}
+.btn-primary { background:var(--green); color:#0f1a13; font-weight:500; }
+.btn-secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+.btn-danger { background:#2e1a1a; color:var(--red); border:1px solid #4a2a2a; }
+.btn-small {
+  padding:7px 14px;
+  font-size:12px;
+  width:auto;
+  display:inline-flex;
+  margin:8px 0 0;
+}
+ 
+.fab {
+  position:fixed;
+  bottom:24px;
+  right:20px;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:var(--green);
+  color:#0f1a13;
+  border:none;
+  font-size:24px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 20px rgba(76,175,125,0.4);
+  z-index:150;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+ 
+.settings-section { margin-bottom:28px; }
+.settings-title {
+  font-size:11px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:12px;
+  padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+}
+.help-text {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-bottom:14px;
+}
+.list-item {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 0;
+  border-bottom:1px solid #1e1e1e;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.item-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.item-name { flex:1; color:var(--text); }
+.item-meta { color:var(--muted); font-size:11px; text-align:right; }
+ 
+.chip-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.chip {
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:11px;
+  cursor:pointer;
+  border:1px solid var(--border);
+  color:var(--muted);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.chip.sel-default { border-color:var(--green); color:var(--green); background:#1a2e22; }
+.chip.sel-household { border-color:var(--household); color:var(--household); background:#2e1a1a; }
+.chip.sel-subscription { border-color:var(--subscription); color:var(--subscription); background:#1a1e2e; }
+.chip.sel-fuel { border-color:var(--fuel); color:var(--fuel); background:#2e2018; }
+.chip.sel-spending { border-color:var(--spending); color:var(--spending); background:#221a2e; }
+.chip.sel-food { border-color:var(--food); color:var(--food); background:#2a2a10; }
+.chip.sel-loans { border-color:var(--loans); color:var(--loans); background:#2e1a28; }
+ 
+.divider { height:1px; background:var(--border); margin:14px 0; }
+.empty-state { text-align:center; color:var(--muted); padding:40px 20px; font-size:12px; line-height:1.8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>cash<span>flow</span></h1>
+  <div id="lastUpdated"></div>
+</header>
+ 
+<div class="tab-bar">
+  <div class="tab active" onclick="showPage('forecast',this)">Forecast</div>
+  <div class="tab" onclick="showPage('outgoings',this)">Outgoings</div>
+  <div class="tab" onclick="showPage('income',this)">Income</div>
+  <div class="tab" onclick="showPage('oneoffs',this)">One-offs</div>
+  <div class="tab" onclick="showPage('settings',this)">Settings</div>
+</div>
+ 
+<div class="page active" id="page-forecast">
+  <div class="balance-card" onclick="openEditBalance()">
+    <div class="balance-label">Current Balance · tap to edit</div>
+    <div class="balance-amount positive" id="currentBalance">£0</div>
+    <div class="balance-sub" id="balanceSub"></div>
+  </div>
+ 
+  <div class="summary-grid">
+    <div class="summary-box">
+      <div class="label">Safe to spend</div>
+      <div class="value positive" id="safeToSpend">£0</div>
+      <div class="note">After keeping your buffer</div>
+    </div>
+    <div class="summary-box">
+      <div class="label">Buffer</div>
+      <div class="value" id="bufferDisplay">£0</div>
+      <div class="note">Change in Settings</div>
+    </div>
+  </div>
+ 
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--income)"></div>Income</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--household)"></div>Household</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--subscription)"></div>Subs</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--fuel)"></div>Fuel</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--spending)"></div>Spending</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--food)"></div>Food</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--loans)"></div>Loans</div>
+  </div>
+ 
+  <div id="forecastList"></div>
+  <button class="btn btn-secondary load-more" onclick="loadMoreMonths()">Load 3 more months</button>
+</div>
+ 
+<div class="page" id="page-outgoings">
+  <div class="settings-section">
+    <div class="settings-title">Regular Outgoings</div>
+    <div id="outgoingsList"></div>
+  </div>
+  <button class="btn btn-primary" onclick="openAddOutgoing()">+ Add Outgoing</button>
+</div>
+ 
+<div class="page" id="page-income">
+  <div class="settings-section">
+    <div class="settings-title">Regular Income</div>
+    <div id="incomeList"></div>
+  </div>
+  <button class="btn btn-primary" onclick="openAddIncome()">+ Add Income</button>
+</div>
+ 
+<div class="page" id="page-oneoffs">
+  <div class="settings-section">
+    <div class="settings-title">One-off Expenses / Income</div>
+    <div id="oneoffsList"></div>
+  </div>
+  <button class="btn btn-primary" onclick="openAddOneoff()">+ Add One-off</button>
+</div>
+ 
+<div class="page" id="page-settings">
+  <div class="settings-section">
+    <div class="settings-title">Safety buffer</div>
+    <p class="help-text">Safe to spend = lowest upcoming balance minus this buffer. Example: lowest upcoming £450, buffer £200, safe to spend £250.</p>
+    <div class="form-group">
+      <label>Buffer (£)</label>
+      <input type="number" id="bufferInputSettings" step="0.01" inputmode="decimal" />
+    </div>
+    <button class="btn btn-primary" onclick="saveBuffer()">Save buffer</button>
+  </div>
+ 
+  <div class="settings-section">
+    <div class="settings-title">Forecast length</div>
+    <p class="help-text">The forecast starts with 6 months and keeps adding more months when you tap the button at the bottom.</p>
+  </div>
+ 
+  <div class="settings-section">
+    <div class="settings-title">Backup / share</div>
+    <p class="help-text">Export your data and send the file. Your wife can restore it on her phone.</p>
+    <button class="btn btn-primary" onclick="exportData()">↑ Share / Export data</button>
+  </div>
+ 
+  <div class="settings-section">
+    <div class="settings-title">Restore</div>
+    <label class="btn btn-secondary" style="cursor:pointer">
+      ↓ Restore from file
+      <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display:none" />
+    </label>
+    <div id="importStatus" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center"></div>
+  </div>
+ 
+  <div class="settings-section">
+    <div class="settings-title">Reset</div>
+    <button class="btn btn-danger" onclick="resetAllData()">Delete all app data</button>
+  </div>
+</div>
+ 
+<button class="fab" onclick="openQuickAdd()">+</button>
+ 
+<div class="modal-overlay" id="modalBalance">
+  <div class="modal">
+    <div class="modal-title">Set Current Balance</div>
+    <div class="form-group">
+      <label>Balance today (£)</label>
+      <input type="number" id="balanceInput" step="0.01" inputmode="decimal" />
+    </div>
+    <button class="btn btn-primary" onclick="saveBalance()">Save</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalBalance')">Cancel</button>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="modalOutgoing">
+  <div class="modal">
+    <div class="modal-title" id="outgoingModalTitle">Add Outgoing</div>
+    <div class="form-group"><label>Name</label><input type="text" id="outName" placeholder="e.g. Mortgage, Netflix, Food" /></div>
+    <div class="form-group"><label>Amount (£)</label><input type="number" id="outAmount" step="0.01" inputmode="decimal" /></div>
+    <div class="form-group">
+      <label>Frequency</label>
+      <div class="chip-row">
+        <div class="chip sel-default" id="freqMonthly" onclick="selectFreq('monthly')">Monthly</div>
+        <div class="chip" id="freqWeekly" onclick="selectFreq('weekly')">Weekly</div>
+      </div>
+      <input type="hidden" id="outFreq" value="monthly" />
+    </div>
+    <div class="form-group" id="monthlyField">
+      <label>Day of month</label>
+      <input type="number" id="outDay" min="1" max="31" inputmode="numeric" />
+    </div>
+    <div class="form-group" id="weeklyField" style="display:none">
+      <label>Day of week</label>
+      <select id="outDayOfWeek">
+        <option value="1">Monday</option>
+        <option value="2">Tuesday</option>
+        <option value="3">Wednesday</option>
+        <option value="4">Thursday</option>
+        <option value="5">Friday</option>
+        <option value="6">Saturday</option>
+        <option value="0">Sunday</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <div class="chip-row" id="categoryChips">
+        <div class="chip" onclick="selectCat(this,'household')">Household</div>
+        <div class="chip" onclick="selectCat(this,'subscription')">Subscription</div>
+        <div class="chip" onclick="selectCat(this,'fuel')">Fuel</div>
+        <div class="chip" onclick="selectCat(this,'spending')">Spending</div>
+        <div class="chip" onclick="selectCat(this,'food')">Food</div>
+        <div class="chip" onclick="selectCat(this,'loans')">Loans</div>
+      </div>
+      <input type="hidden" id="outCategory" />
+    </div>
+    <button class="btn btn-primary" onclick="saveOutgoing()">Save</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalOutgoing')">Cancel</button>
+    <button class="btn btn-danger" id="deleteOutgoingBtn" style="display:none" onclick="deleteOutgoing()">Delete</button>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="modalIncome">
+  <div class="modal">
+    <div class="modal-title" id="incomeModalTitle">Add Income</div>
+    <div class="form-group"><label>Name</label><input type="text" id="incName" placeholder="e.g. Salary, Child Benefit" /></div>
+    <div class="form-group"><label>Amount (£)</label><input type="number" id="incAmount" step="0.01" inputmode="decimal" /></div>
+    <div class="form-group"><label>Day of month</label><input type="number" id="incDay" min="1" max="31" inputmode="numeric" /></div>
+    <button class="btn btn-primary" onclick="saveIncome()">Save</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalIncome')">Cancel</button>
+    <button class="btn btn-danger" id="deleteIncomeBtn" style="display:none" onclick="deleteIncome()">Delete</button>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="modalOneoff">
+  <div class="modal">
+    <div class="modal-title" id="oneoffModalTitle">Add One-off</div>
+    <div class="form-group"><label>Description</label><input type="text" id="ooDesc" placeholder="e.g. Car repair, Extra income" /></div>
+    <div class="form-group"><label>Amount (£, use minus for expense)</label><input type="number" id="ooAmount" step="0.01" inputmode="decimal" placeholder="-150 or 200" /></div>
+    <div class="form-group"><label>Date</label><input type="date" id="ooDate" /></div>
+    <button class="btn btn-primary" onclick="saveOneoff()">Save</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalOneoff')">Cancel</button>
+    <button class="btn btn-danger" id="deleteOneoffBtn" style="display:none" onclick="deleteOneoff()">Delete</button>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="modalQuick">
+  <div class="modal">
+    <div class="modal-title">Quick Add Expense</div>
+    <div class="form-group"><label>What is it?</label><input type="text" id="qDesc" placeholder="e.g. Takeaway, Petrol" /></div>
+    <div class="form-group"><label>Amount (£)</label><input type="number" id="qAmount" step="0.01" inputmode="decimal" /></div>
+    <div class="form-group"><label>Date</label><input type="date" id="qDate" /></div>
+    <button class="btn btn-primary" onclick="saveQuick()">Add</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalQuick')">Cancel</button>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="modalDay">
+  <div class="modal">
+    <div class="modal-title" id="dayModalTitle"></div>
+    <div id="dayModalContent"></div>
+    <div class="divider"></div>
+    <button class="btn btn-secondary" id="addNoteBtn" onclick="openNoteModal()">📌 Add note to this day</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalDay')">Close</button>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="modalNote">
+  <div class="modal">
+    <div class="modal-title" id="noteModalTitle">Add Note</div>
+    <div class="form-group"><label>Note</label><input type="text" id="noteText" placeholder="e.g. Holiday, Cleaner, Denmark" /></div>
+    <input type="hidden" id="noteDateHidden" />
+    <button class="btn btn-primary" onclick="saveNote()">Save</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalNote')">Cancel</button>
+    <button class="btn btn-danger" id="deleteNoteBtn" style="display:none" onclick="deleteNote()">Delete note</button>
+  </div>
+</div>
+ 
+<script>
+let state = {
+  startingBalance:0,
+  buffer:200,
+  outgoings:[],
+  incomes:[],
+  oneoffs:[],
+  notes:{}
+};
+ 
+let editingOutgoingId = null;
+let editingIncomeId = null;
+let editingOneoffId = null;
+let currentDayDateStr = null;
+let renderedMonths = 6;
+ 
+const STORAGE_KEY = 'cashflow_single_html_v1';
+const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+ 
+function money(n) {
+  return '£' + Math.round(Number(n || 0)).toLocaleString('en-GB');
+}
+ 
+function preciseMoney(n) {
+  const num = Number(n || 0);
+  if (Number.isInteger(num)) return '£' + num.toLocaleString('en-GB');
+  return '£' + num.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+ 
+function bc(b) {
+  b = Number(b || 0);
+  return b < 0 ? 'negative' : b < 100 ? 'warning' : 'positive';
+}
+ 
+function uid() {
+  return String(Date.now()) + String(Math.floor(Math.random() * 10000));
+}
+ 
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  document.getElementById('lastUpdated').textContent = 'saved ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+}
+ 
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      state = { ...state, ...saved };
+      if (!state.notes) state.notes = {};
+      if (!state.oneoffs) state.oneoffs = [];
+      if (!state.outgoings) state.outgoings = [];
+      if (!state.incomes) state.incomes = [];
+      if (state.buffer === undefined) state.buffer = 200;
+    }
+  } catch(e) {
+    console.error(e);
+  }
+}
+ 
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+  a.download = 'cashflow-' + new Date().toISOString().split('T')[0] + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+ 
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.outgoings) || !Array.isArray(data.incomes)) {
+        document.getElementById('importStatus').textContent = '✗ Invalid file';
+        return;
+      }
+      state = { ...state, ...data };
+      if (!state.notes) state.notes = {};
+      if (!state.oneoffs) state.oneoffs = [];
+      if (state.buffer === undefined) state.buffer = 200;
+      save();
+      renderAll();
+      document.getElementById('importStatus').style.color = 'var(--green)';
+      document.getElementById('importStatus').textContent = '✓ Restored successfully';
+    } catch {
+      document.getElementById('importStatus').style.color = 'var(--red)';
+      document.getElementById('importStatus').textContent = '✗ Could not read file';
+    }
+  };
+  reader.readAsText(file);
+}
+ 
+function resetAllData() {
+  if (!confirm('Delete all CashFlow data on this device?')) return;
+  state = { startingBalance:0, buffer:200, outgoings:[], incomes:[], oneoffs:[], notes:{} };
+  save();
+  renderAll();
+}
+ 
+function daysInMonth(year, monthIndex) {
+  return new Date(year, monthIndex + 1, 0).getDate();
+}
+ 
+function adjustedMonthlyDay(year, monthIndex, wantedDay) {
+  const last = daysInMonth(year, monthIndex);
+  return Math.min(Number(wantedDay), last);
+}
+ 
+function buildForecast(months) {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+ 
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+ 
+  let balance = Number(state.startingBalance || 0);
+  const days = [];
+ 
+  for (let m = 0; m < months; m++) {
+    const base = new Date(today.getFullYear(), today.getMonth() + m, 1);
+    const year = base.getFullYear();
+    const month = base.getMonth();
+    const last = daysInMonth(year, month);
+ 
+    for (let d = 1; d <= last; d++) {
+      const date = new Date(year, month, d);
+      date.setHours(0,0,0,0);
+      const dateStr = date.toISOString().split('T')[0];
+      const future = date >= tomorrow;
+      const events = [];
+ 
+      if (future) {
+        state.incomes.forEach(inc => {
+          const payDay = adjustedMonthlyDay(year, month, inc.day);
+          if (payDay === d) {
+            const amount = Number(inc.amount || 0);
+            balance += amount;
+            events.push({ label:inc.name, type:'income', amount });
+          }
+        });
+ 
+        state.outgoings.forEach(out => {
+          const freq = out.freq || 'monthly';
+          let matches = false;
+ 
+          if (freq === 'weekly') {
+            matches = date.getDay() === Number(out.dayOfWeek);
+          } else {
+            const outDay = adjustedMonthlyDay(year, month, out.day);
+            matches = outDay === d;
+          }
+ 
+          if (!matches) return;
+ 
+          const alreadyTaken = state.oneoffs.some(oo =>
+            oo._taken && oo.date === dateStr && String(oo._outId) === String(out.id)
+          );
+ 
+          if (!alreadyTaken) {
+            const amount = Number(out.amount || 0);
+            balance -= amount;
+            events.push({
+              label:out.name,
+              type:out.category || 'household',
+              amount:-amount,
+              outId:out.id,
+              dateStr
+            });
+          }
+        });
+      }
+ 
+      state.oneoffs.forEach(oo => {
+        if (!oo._taken && oo.date === dateStr) {
+          const amount = Number(oo.amount || 0);
+          balance += amount;
+          events.push({ label:oo.desc, type:'oneoff', amount });
+        }
+      });
+ 
+      if (state.notes[dateStr]) {
+        events.push({ label:state.notes[dateStr], type:'note', amount:0, isNote:true });
+      }
+ 
+      days.push({
+        date,
+        dateStr,
+        day:d,
+        month,
+        year,
+        balance:Math.round(balance),
+        events,
+        isToday:date.getTime() === today.getTime(),
+        isPast:date < today
+      });
+    }
+  }
+  return days;
+}
+ 
+function renderForecast() {
+  const days = buildForecast(renderedMonths);
+  window._days = days;
+ 
+  const todayDay = days.find(d => d.isToday) || days[0];
+  const balEl = document.getElementById('currentBalance');
+  balEl.textContent = money(todayDay ? todayDay.balance : state.startingBalance);
+  balEl.className = 'balance-amount ' + bc(todayDay ? todayDay.balance : state.startingBalance);
+ 
+  const future = days.filter(d => !d.isPast || d.isToday);
+  const lowest = future.reduce((a,b) => b.balance < a.balance ? b : a, future[0]);
+  const buffer = Number(state.buffer || 0);
+  const safeToSpend = Math.max(0, (lowest ? lowest.balance : 0) - buffer);
+ 
+  const safeEl = document.getElementById('safeToSpend');
+  safeEl.textContent = money(safeToSpend);
+  safeEl.className = 'value ' + bc(safeToSpend);
+ 
+  document.getElementById('bufferDisplay').textContent = money(buffer);
+  document.getElementById('bufferDisplay').className = 'value';
+ 
+  const subEl = document.getElementById('balanceSub');
+  if (lowest) {
+    const lowDate = lowest.date.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+    subEl.textContent = 'Lowest upcoming: ' + money(lowest.balance) + ' on ' + lowDate;
+    subEl.style.color = lowest.balance < 0 ? 'var(--red)' : (lowest.balance < buffer ? 'var(--amber)' : 'var(--muted)');
+  } else {
+    subEl.textContent = '';
+  }
+ 
+  let html = '';
+  let currentMonth = null;
+ 
+  days.forEach((day, index) => {
+    if (day.isPast && !day.isToday) return;
+ 
+    const monthKey = day.year + '-' + day.month;
+    if (monthKey !== currentMonth) {
+      currentMonth = monthKey;
+      html += '<div class="month-header">' + MONTHS[day.month] + ' ' + day.year + '</div>';
+    }
+ 
+    const pills = day.events.map(e => '<span class="event-pill ' + e.type + '">' + escapeHtml(e.label) + '</span>').join('');
+ 
+    html += '<div class="day-row' + (day.isToday ? ' today' : '') + '" onclick="showDay(' + index + ')">' +
+      '<div class="day-num">' + day.day + '</div>' +
+      '<div class="day-events">' + (pills || '<span style="color:#2a2a2a">—</span>') + '</div>' +
+      '<div class="day-balance ' + bc(day.balance) + '">' + money(day.balance) + '</div>' +
+    '</div>';
+  });
+ 
+  document.getElementById('forecastList').innerHTML = html;
+}
+ 
+function loadMoreMonths() {
+  renderedMonths += 3;
+  renderForecast();
+}
+ 
+function showDay(index) {
+  const day = window._days[index];
+  if (!day) return;
+ 
+  currentDayDateStr = day.dateStr;
+ 
+  document.getElementById('dayModalTitle').textContent =
+    day.date.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' });
+ 
+  let html = '<div style="font-family:\'Fraunces\',serif;font-size:36px;font-weight:600;letter-spacing:-1px;margin-bottom:16px" class="' + bc(day.balance) + '">' + money(day.balance) + '</div>';
+ 
+  const transactions = day.events.filter(e => !e.isNote);
+ 
+  if (!transactions.length) {
+    html += '<p style="color:var(--muted);font-size:12px;margin-bottom:8px">No transactions</p>';
+  }
+ 
+  transactions.forEach(e => {
+    const isOut = e.outId && e.amount < 0;
+    const amountText = (e.amount >= 0 ? '+' : '-') + preciseMoney(Math.abs(e.amount));
+    html += '<div style="padding:10px 0;border-bottom:1px solid var(--border)">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<span class="event-pill ' + e.type + '">' + escapeHtml(e.type) + '</span>' +
+      '<span style="flex:1;font-size:13px">' + escapeHtml(e.label) + '</span>' +
+      '<span style="color:' + (e.amount >= 0 ? 'var(--green)' : 'var(--red)') + ';font-weight:500">' + amountText + '</span>' +
+      '</div>';
+ 
+    if (isOut) {
+      html += '<button class="btn btn-secondary btn-small" onclick="markTaken(\'' + escapeJs(e.outId) + '\',\'' + escapeJs(e.dateStr) + '\',\'' + escapeJs(e.label) + '\',' + Math.abs(e.amount) + ')">✓ Already taken</button>';
+    }
+ 
+    html += '</div>';
+  });
+ 
+  const note = state.notes[day.dateStr];
+  if (note) {
+    html += '<div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:8px;font-style:italic;color:var(--muted);font-size:12px">📌 ' + escapeHtml(note) + '</div>';
+  }
+ 
+  document.getElementById('dayModalContent').innerHTML = html;
+  document.getElementById('addNoteBtn').textContent = note ? '📌 Edit note' : '📌 Add note';
+  document.getElementById('modalDay').classList.add('open');
+}
+ 
+function markTaken(outId, dateStr, name, amount) {
+  state.oneoffs.push({
+    id:uid(),
+    desc:name + ' (taken)',
+    amount:Number(amount),
+    date:dateStr,
+    _taken:true,
+    _outId:String(outId)
+  });
+  save();
+  renderForecast();
+  renderOneoffs();
+  closeModal('modalDay');
+}
+ 
+function openNoteModal() {
+  const dateStr = currentDayDateStr;
+  if (!dateStr) return;
+ 
+  const existing = state.notes[dateStr] || '';
+  const label = new Date(dateStr).toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+ 
+  document.getElementById('noteModalTitle').textContent = label;
+  document.getElementById('noteText').value = existing;
+  document.getElementById('noteDateHidden').value = dateStr;
+  document.getElementById('deleteNoteBtn').style.display = existing ? 'block' : 'none';
+ 
+  closeModal('modalDay');
+  document.getElementById('modalNote').classList.add('open');
+}
+ 
+function saveNote() {
+  const text = document.getElementById('noteText').value.trim();
+  const date = document.getElementById('noteDateHidden').value;
+  if (!date) return;
+ 
+  if (text) state.notes[date] = text;
+  else delete state.notes[date];
+ 
+  save();
+  renderForecast();
+  closeModal('modalNote');
+}
+ 
+function deleteNote() {
+  const date = document.getElementById('noteDateHidden').value;
+  delete state.notes[date];
+  save();
+  renderForecast();
+  closeModal('modalNote');
+}
+ 
+function openEditBalance() {
+  document.getElementById('balanceInput').value = state.startingBalance || 0;
+  document.getElementById('modalBalance').classList.add('open');
+}
+ 
+function saveBalance() {
+  const value = parseFloat(document.getElementById('balanceInput').value);
+  if (isNaN(value)) return;
+  state.startingBalance = value;
+  save();
+  renderForecast();
+  closeModal('modalBalance');
+}
+ 
+function saveBuffer() {
+  const value = parseFloat(document.getElementById('bufferInputSettings').value);
+  if (isNaN(value) || value < 0) {
+    alert('Please enter a valid buffer amount');
+    return;
+  }
+  state.buffer = value;
+  save();
+  renderForecast();
+}
+ 
+function renderOutgoings() {
+  const el = document.getElementById('outgoingsList');
+  if (!state.outgoings.length) {
+    el.innerHTML = '<div class="empty-state">No outgoings yet.<br>Tap + Add Outgoing below.</div>';
+    return;
+  }
+ 
+  el.innerHTML = [...state.outgoings]
+    .sort((a,b) => {
+      const af = a.freq || 'monthly';
+      const bf = b.freq || 'monthly';
+      if (af !== bf) return af.localeCompare(bf);
+      return Number(a.day || a.dayOfWeek || 0) - Number(b.day || b.dayOfWeek || 0);
+    })
+    .map(o => {
+      const when = (o.freq || 'monthly') === 'weekly'
+        ? 'every ' + DOW[Number(o.dayOfWeek)]
+        : 'day ' + o.day;
+      return '<div class="list-item" onclick="openEditOutgoing(\'' + escapeJs(o.id) + '\')">' +
+        '<div class="item-dot" style="background:var(--' + (o.category || 'household') + ')"></div>' +
+        '<div class="item-name">' + escapeHtml(o.name) + '</div>' +
+        '<div class="item-meta">' + preciseMoney(o.amount) + ' · ' + when + '</div>' +
+      '</div>';
+    }).join('');
+}
+ 
+function openAddOutgoing() {
+  editingOutgoingId = null;
+  document.getElementById('outgoingModalTitle').textContent = 'Add Outgoing';
+  document.getElementById('outName').value = '';
+  document.getElementById('outAmount').value = '';
+  document.getElementById('outDay').value = '';
+  document.getElementById('outCategory').value = '';
+  selectFreq('monthly');
+  document.querySelectorAll('#categoryChips .chip').forEach(c => c.className = 'chip');
+  document.getElementById('deleteOutgoingBtn').style.display = 'none';
+  document.getElementById('modalOutgoing').classList.add('open');
+}
+ 
+function openEditOutgoing(id) {
+  const o = state.outgoings.find(x => String(x.id) === String(id));
+  if (!o) return;
+ 
+  editingOutgoingId = String(id);
+  document.getElementById('outgoingModalTitle').textContent = 'Edit Outgoing';
+  document.getElementById('outName').value = o.name;
+  document.getElementById('outAmount').value = o.amount;
+  document.getElementById('outCategory').value = o.category || '';
+  selectFreq(o.freq || 'monthly');
+  document.getElementById('outDay').value = o.day || '';
+  document.getElementById('outDayOfWeek').value = o.dayOfWeek !== undefined ? o.dayOfWeek : 1;
+ 
+  document.querySelectorAll('#categoryChips .chip').forEach(c => {
+    const match = c.getAttribute('onclick').match(/'(\w+)'/);
+    const cat = match ? match[1] : '';
+    c.className = cat === o.category ? 'chip sel-' + cat : 'chip';
+  });
+ 
+  document.getElementById('deleteOutgoingBtn').style.display = 'block';
+  document.getElementById('modalOutgoing').classList.add('open');
+}
+ 
+function saveOutgoing() {
+  const name = document.getElementById('outName').value.trim();
+  const amount = parseFloat(document.getElementById('outAmount').value);
+  const category = document.getElementById('outCategory').value;
+  const freq = document.getElementById('outFreq').value;
+  const day = freq === 'monthly' ? parseInt(document.getElementById('outDay').value, 10) : null;
+  const dayOfWeek = freq === 'weekly' ? parseInt(document.getElementById('outDayOfWeek').value, 10) : null;
+ 
+  if (!name || isNaN(amount) || amount < 0 || !category) {
+    alert('Please fill in name, amount and category');
+    return;
+  }
+ 
+  if (freq === 'monthly' && (isNaN(day) || day < 1 || day > 31)) {
+    alert('Please enter a day of month from 1 to 31');
+    return;
+  }
+ 
+  const entry = { name, amount, category, freq, day, dayOfWeek };
+ 
+  if (editingOutgoingId) {
+    const existing = state.outgoings.find(x => String(x.id) === String(editingOutgoingId));
+    if (existing) Object.assign(existing, entry);
+  } else {
+    state.outgoings.push({ id:uid(), ...entry });
+  }
+ 
+  save();
+  renderOutgoings();
+  renderForecast();
+  closeModal('modalOutgoing');
+}
+ 
+function deleteOutgoing() {
+  state.outgoings = state.outgoings.filter(x => String(x.id) !== String(editingOutgoingId));
+  state.oneoffs = state.oneoffs.filter(x => String(x._outId) !== String(editingOutgoingId));
+  save();
+  renderOutgoings();
+  renderForecast();
+  closeModal('modalOutgoing');
+}
+ 
+function renderIncome() {
+  const el = document.getElementById('incomeList');
+  if (!state.incomes.length) {
+    el.innerHTML = '<div class="empty-state">No income added yet.</div>';
+    return;
+  }
+ 
+  el.innerHTML = [...state.incomes]
+    .sort((a,b) => Number(a.day) - Number(b.day))
+    .map(inc => '<div class="list-item" onclick="openEditIncome(\'' + escapeJs(inc.id) + '\')">' +
+      '<div class="item-dot" style="background:var(--income)"></div>' +
+      '<div class="item-name">' + escapeHtml(inc.name) + '</div>' +
+      '<div class="item-meta">+' + preciseMoney(inc.amount) + ' · day ' + inc.day + '</div>' +
+    '</div>').join('');
+}
+ 
+function openAddIncome() {
+  editingIncomeId = null;
+  document.getElementById('incomeModalTitle').textContent = 'Add Income';
+  document.getElementById('incName').value = '';
+  document.getElementById('incAmount').value = '';
+  document.getElementById('incDay').value = '';
+  document.getElementById('deleteIncomeBtn').style.display = 'none';
+  document.getElementById('modalIncome').classList.add('open');
+}
+ 
+function openEditIncome(id) {
+  const inc = state.incomes.find(x => String(x.id) === String(id));
+  if (!inc) return;
+ 
+  editingIncomeId = String(id);
+  document.getElementById('incomeModalTitle').textContent = 'Edit Income';
+  document.getElementById('incName').value = inc.name;
+  document.getElementById('incAmount').value = inc.amount;
+  document.getElementById('incDay').value = inc.day;
+  document.getElementById('deleteIncomeBtn').style.display = 'block';
+  document.getElementById('modalIncome').classList.add('open');
+}
+ 
+function saveIncome() {
+  const name = document.getElementById('incName').value.trim();
+  const amount = parseFloat(document.getElementById('incAmount').value);
+  const day = parseInt(document.getElementById('incDay').value, 10);
+ 
+  if (!name || isNaN(amount) || amount < 0 || isNaN(day) || day < 1 || day > 31) {
+    alert('Please fill in all fields');
+    return;
+  }
+ 
+  if (editingIncomeId) {
+    const existing = state.incomes.find(x => String(x.id) === String(editingIncomeId));
+    if (existing) Object.assign(existing, { name, amount, day });
+  } else {
+    state.incomes.push({ id:uid(), name, amount, day });
+  }
+ 
+  save();
+  renderIncome();
+  renderForecast();
+  closeModal('modalIncome');
+}
+ 
+function deleteIncome() {
+  state.incomes = state.incomes.filter(x => String(x.id) !== String(editingIncomeId));
+  save();
+  renderIncome();
+  renderForecast();
+  closeModal('modalIncome');
+}
+ 
+function renderOneoffs() {
+  const el = document.getElementById('oneoffsList');
+  const visible = state.oneoffs.filter(o => !o._taken);
+ 
+  if (!visible.length) {
+    el.innerHTML = '<div class="empty-state">No one-offs yet.</div>';
+    return;
+  }
+ 
+  el.innerHTML = [...visible]
+    .sort((a,b) => new Date(a.date) - new Date(b.date))
+    .map(oo => {
+      const dateLabel = new Date(oo.date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'2-digit' });
+      const sign = Number(oo.amount) >= 0 ? '+' : '-';
+      return '<div class="list-item" onclick="openEditOneoff(\'' + escapeJs(oo.id) + '\')">' +
+        '<div class="item-dot" style="background:' + (Number(oo.amount) >= 0 ? 'var(--income)' : '#c8b84a') + '"></div>' +
+        '<div class="item-name">' + escapeHtml(oo.desc) + '</div>' +
+        '<div class="item-meta">' + sign + preciseMoney(Math.abs(Number(oo.amount))) + ' · ' + dateLabel + '</div>' +
+      '</div>';
+    }).join('');
+}
+ 
+function openAddOneoff() {
+  editingOneoffId = null;
+  document.getElementById('oneoffModalTitle').textContent = 'Add One-off';
+  document.getElementById('ooDesc').value = '';
+  document.getElementById('ooAmount').value = '';
+  document.getElementById('ooDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('deleteOneoffBtn').style.display = 'none';
+  document.getElementById('modalOneoff').classList.add('open');
+}
+ 
+function openEditOneoff(id) {
+  const oo = state.oneoffs.find(x => String(x.id) === String(id));
+  if (!oo) return;
+ 
+  editingOneoffId = String(id);
+  document.getElementById('oneoffModalTitle').textContent = 'Edit One-off';
+  document.getElementById('ooDesc').value = oo.desc;
+  document.getElementById('ooAmount').value = oo.amount;
+  document.getElementById('ooDate').value = oo.date;
+  document.getElementById('deleteOneoffBtn').style.display = 'block';
+  document.getElementById('modalOneoff').classList.add('open');
+}
+ 
+function saveOneoff() {
+  const desc = document.getElementById('ooDesc').value.trim();
+  const amount = parseFloat(document.getElementById('ooAmount').value);
+  const date = document.getElementById('ooDate').value;
+ 
+  if (!desc || isNaN(amount) || !date) {
+    alert('Please fill in all fields');
+    return;
+  }
+ 
+  if (editingOneoffId) {
+    const existing = state.oneoffs.find(x => String(x.id) === String(editingOneoffId));
+    if (existing) Object.assign(existing, { desc, amount, date });
+  } else {
+    state.oneoffs.push({ id:uid(), desc, amount, date });
+  }
+ 
+  save();
+  renderOneoffs();
+  renderForecast();
+  closeModal('modalOneoff');
+}
+ 
+function deleteOneoff() {
+  state.oneoffs = state.oneoffs.filter(x => String(x.id) !== String(editingOneoffId));
+  save();
+  renderOneoffs();
+  renderForecast();
+  closeModal('modalOneoff');
+}
+ 
+function openQuickAdd() {
+  document.getElementById('qDesc').value = '';
+  document.getElementById('qAmount').value = '';
+  document.getElementById('qDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('modalQuick').classList.add('open');
+}
+ 
+function saveQuick() {
+  const desc = document.getElementById('qDesc').value.trim();
+  const amount = parseFloat(document.getElementById('qAmount').value);
+  const date = document.getElementById('qDate').value;
+ 
+  if (!desc || isNaN(amount) || !date) {
+    alert('Please fill in all fields');
+    return;
+  }
+ 
+  state.oneoffs.push({ id:uid(), desc, amount:-Math.abs(amount), date });
+  save();
+  renderOneoffs();
+  renderForecast();
+  closeModal('modalQuick');
+}
+ 
+function selectFreq(freq) {
+  document.getElementById('outFreq').value = freq;
+  document.getElementById('freqMonthly').className = freq === 'monthly' ? 'chip sel-default' : 'chip';
+  document.getElementById('freqWeekly').className = freq === 'weekly' ? 'chip sel-default' : 'chip';
+  document.getElementById('monthlyField').style.display = freq === 'monthly' ? 'block' : 'none';
+  document.getElementById('weeklyField').style.display = freq === 'weekly' ? 'block' : 'none';
+}
+ 
+function selectCat(el, cat) {
+  document.querySelectorAll('#categoryChips .chip').forEach(c => c.className = 'chip');
+  el.className = 'chip sel-' + cat;
+  document.getElementById('outCategory').value = cat;
+}
+ 
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+ 
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+ 
+  if (name === 'settings') {
+    document.getElementById('bufferInputSettings').value = state.buffer || 0;
+  }
+}
+ 
+function renderAll() {
+  renderForecast();
+  renderOutgoings();
+  renderIncome();
+  renderOneoffs();
+  document.getElementById('bufferInputSettings').value = state.buffer || 0;
+}
+ 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'","&#039;");
+}
+ 
+function escapeJs(str) {
+  return String(str ?? '')
+    .replaceAll('\\','\\\\')
+    .replaceAll("'","\\'")
+    .replaceAll('\n',' ');
+}
+ 
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+ 
+try {
+  load();
+  renderAll();
+  setTimeout(() => {
+    const today = document.querySelector('.day-row.today');
+    if (today) today.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 300);
+} catch(e) {
+  document.body.insertAdjacentHTML(
+    'afterbegin',
+    '<div style="background:#2e1a1a;color:#e05c5c;padding:12px 16px;font-size:12px;position:fixed;top:0;left:0;right:0;z-index:9999">Error: ' + escapeHtml(e.message) + '</div>'
+  );
+  console.error(e);
+}
+</script>
+</body>
+</html>
